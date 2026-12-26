@@ -1,0 +1,7 @@
+{
+  "parent": "villagers_in_a_box:item/head/profession",
+  "textures": {
+    "skin": "minecraft:entity/villager/profession/nitwit",
+    "particle": "minecraft:entity/villager/profession/nitwit"
+  }
+}

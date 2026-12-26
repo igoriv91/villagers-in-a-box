@@ -1,0 +1,15 @@
+id = "villagers_in_a_box"
+name = "Villagers in a Box"
+version = "0.20.3"
+description = "Carry villagers in your inventory with their trades, and put them to work in compact blocks: trading, breeding, farming, fishing, iron and more."
+authors = ["Igor"]
+license = "MIT"
+# A wasm mod: Rust in src/, built to mod.wasm by `cargo horizon-mod build --wasm` against the SDK build Cargo.toml pins, beside data/ and assets/.
+api = "0.2"
+side = "both"
+# registries: "May add blocks, items, mob effects and entity types to your worlds".
+capabilities = ["registries"]
+
+[wasm]
+sha512 = "9c5ea805714889b3b147f5fccb7b16f741e652295a124be2f576c00a460f828721b727af9eb67613178f0fea897141c97d2d7ecf13ef39924af8f8e16b6a7384"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

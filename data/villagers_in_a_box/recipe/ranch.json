@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:oak_planks",
+    "H": "minecraft:white_wool",
+    "E": "minecraft:emerald",
+    "I": "minecraft:iron_ingot",
+    "T": "minecraft:loom"
+  },
+  "pattern": [
+    "PPP",
+    "HEH",
+    "ITI"
+  ],
+  "result": {
+    "id": "villagers_in_a_box:ranch"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "villagers_in_a_box:item/head/type",
+  "textures": {
+    "skin": "minecraft:entity/villager/type/savanna",
+    "particle": "minecraft:entity/villager/type/savanna"
+  }
+}

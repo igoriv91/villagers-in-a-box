@@ -1,0 +1,84 @@
+{
+  "template": "minecraft:glass",
+  "properties": {
+    "hardness": 2.5,
+    "explosion_resistance": 1200.0,
+    "sounds": "minecraft:oak_planks",
+    "requires_tool": false,
+    "occludes": false
+  },
+  "shapes_from_block_entity": true,
+  "shapes": {
+    "default": [
+      [
+        0,
+        0,
+        0,
+        1,
+        0.1875,
+        1
+      ],
+      [
+        0,
+        0.9375,
+        0,
+        1,
+        1,
+        1
+      ]
+    ]
+  },
+  "collision_shapes": {
+    "default": [
+      [
+        0,
+        0,
+        0,
+        1,
+        0.1875,
+        1
+      ],
+      [
+        0,
+        0.9375,
+        0,
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        0.1875,
+        0,
+        1,
+        0.9375,
+        0.0625
+      ],
+      [
+        0,
+        0.1875,
+        0.9375,
+        1,
+        0.9375,
+        1
+      ],
+      [
+        0,
+        0.1875,
+        0,
+        0.0625,
+        0.9375,
+        1
+      ],
+      [
+        0.9375,
+        0.1875,
+        0,
+        1,
+        0.9375,
+        1
+      ]
+    ]
+  },
+  "item": true
+}

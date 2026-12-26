@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "villagers_in_a_box:item/iron_speed_upgrade"
+  }
+}

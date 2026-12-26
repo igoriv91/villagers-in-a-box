@@ -1,0 +1,367 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:has_component",
+    "component": "minecraft:custom_model_data",
+    "on_true": {
+      "type": "minecraft:composite",
+      "models": [
+        {
+          "type": "minecraft:model",
+          "model": "villagers_in_a_box:item/head/villager"
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": [
+                "minecraft:farmer",
+                "minecraft:fisherman",
+                "minecraft:fletcher",
+                "minecraft:librarian",
+                "minecraft:shepherd"
+              ],
+              "model": {
+                "type": "minecraft:select",
+                "property": "minecraft:custom_model_data",
+                "index": 0,
+                "cases": [
+                  {
+                    "when": "minecraft:desert",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/desert_no_hat"
+                    }
+                  },
+                  {
+                    "when": "minecraft:jungle",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/jungle_no_hat"
+                    }
+                  },
+                  {
+                    "when": "minecraft:plains",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/plains_no_hat"
+                    }
+                  },
+                  {
+                    "when": "minecraft:savanna",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/savanna_no_hat"
+                    }
+                  },
+                  {
+                    "when": "minecraft:snow",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/snow_no_hat"
+                    }
+                  },
+                  {
+                    "when": "minecraft:swamp",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/swamp_no_hat"
+                    }
+                  },
+                  {
+                    "when": "minecraft:taiga",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/taiga_no_hat"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:empty"
+                }
+              }
+            },
+            {
+              "when": "minecraft:butcher",
+              "model": {
+                "type": "minecraft:select",
+                "property": "minecraft:custom_model_data",
+                "index": 0,
+                "cases": [
+                  {
+                    "when": "minecraft:desert",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/desert_no_hat"
+                    }
+                  },
+                  {
+                    "when": "minecraft:jungle",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/jungle"
+                    }
+                  },
+                  {
+                    "when": "minecraft:plains",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/plains"
+                    }
+                  },
+                  {
+                    "when": "minecraft:savanna",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/savanna"
+                    }
+                  },
+                  {
+                    "when": "minecraft:snow",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/snow_no_hat"
+                    }
+                  },
+                  {
+                    "when": "minecraft:swamp",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/swamp"
+                    }
+                  },
+                  {
+                    "when": "minecraft:taiga",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/type/taiga"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:empty"
+                }
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:select",
+            "property": "minecraft:custom_model_data",
+            "index": 0,
+            "cases": [
+              {
+                "when": "minecraft:desert",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "villagers_in_a_box:item/head/type/desert"
+                }
+              },
+              {
+                "when": "minecraft:jungle",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "villagers_in_a_box:item/head/type/jungle"
+                }
+              },
+              {
+                "when": "minecraft:plains",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "villagers_in_a_box:item/head/type/plains"
+                }
+              },
+              {
+                "when": "minecraft:savanna",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "villagers_in_a_box:item/head/type/savanna"
+                }
+              },
+              {
+                "when": "minecraft:snow",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "villagers_in_a_box:item/head/type/snow"
+                }
+              },
+              {
+                "when": "minecraft:swamp",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "villagers_in_a_box:item/head/type/swamp"
+                }
+              },
+              {
+                "when": "minecraft:taiga",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "villagers_in_a_box:item/head/type/taiga"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:empty"
+            }
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:custom_model_data",
+          "index": 1,
+          "cases": [
+            {
+              "when": "minecraft:armorer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/armorer"
+              }
+            },
+            {
+              "when": "minecraft:butcher",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/butcher"
+              }
+            },
+            {
+              "when": "minecraft:cartographer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/cartographer"
+              }
+            },
+            {
+              "when": "minecraft:cleric",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/cleric"
+              }
+            },
+            {
+              "when": "minecraft:farmer",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/farmer"
+              }
+            },
+            {
+              "when": "minecraft:fisherman",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/fisherman"
+              }
+            },
+            {
+              "when": "minecraft:fletcher",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/fletcher"
+              }
+            },
+            {
+              "when": "minecraft:leatherworker",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/leatherworker"
+              }
+            },
+            {
+              "when": "minecraft:librarian",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/librarian"
+              }
+            },
+            {
+              "when": "minecraft:mason",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/mason"
+              }
+            },
+            {
+              "when": "minecraft:nitwit",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/nitwit"
+              }
+            },
+            {
+              "when": "minecraft:shepherd",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/shepherd"
+              }
+            },
+            {
+              "when": "minecraft:toolsmith",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/toolsmith"
+              }
+            },
+            {
+              "when": "minecraft:weaponsmith",
+              "model": {
+                "type": "minecraft:model",
+                "model": "villagers_in_a_box:item/head/profession/weaponsmith"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:empty"
+          }
+        },
+        {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "cases": [
+            {
+              "when": "gui",
+              "model": {
+                "type": "minecraft:select",
+                "property": "minecraft:custom_model_data",
+                "index": 1,
+                "cases": [
+                  {
+                    "when": "minecraft:mason",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/workstation/mason"
+                    }
+                  },
+                  {
+                    "when": "minecraft:leatherworker",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/workstation/leatherworker"
+                    }
+                  },
+                  {
+                    "when": "minecraft:toolsmith",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "villagers_in_a_box:item/head/workstation/toolsmith"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:empty"
+                }
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:empty"
+          }
+        }
+      ]
+    },
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "villagers_in_a_box:item/villager_box"
+    }
+  }
+}

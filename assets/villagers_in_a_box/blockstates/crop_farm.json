@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "villagers_in_a_box:block/crop_farm"
+    }
+  }
+}

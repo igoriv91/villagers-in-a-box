@@ -1,0 +1,7 @@
+{
+  "parent": "villagers_in_a_box:item/head/type_no_hat",
+  "textures": {
+    "skin": "minecraft:entity/villager/type/desert",
+    "particle": "minecraft:entity/villager/type/desert"
+  }
+}

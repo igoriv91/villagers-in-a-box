@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:oak_planks",
+    "G": "minecraft:gold_block",
+    "L": "minecraft:stripped_oak_log",
+    "A": "minecraft:golden_apple",
+    "I": "minecraft:iron_ingot",
+    "B": "minecraft:brewing_stand"
+  },
+  "pattern": [
+    "PGP",
+    "LAL",
+    "IBI"
+  ],
+  "result": {
+    "id": "villagers_in_a_box:healer"
+  }
+}

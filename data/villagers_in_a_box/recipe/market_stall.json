@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "L": "minecraft:stripped_oak_log",
+    "E": "minecraft:emerald",
+    "I": "minecraft:iron_ingot",
+    "N": "minecraft:netherite_ingot"
+  },
+  "pattern": [
+    "WWW",
+    "LEL",
+    "INI"
+  ],
+  "result": {
+    "id": "villagers_in_a_box:market_stall"
+  }
+}

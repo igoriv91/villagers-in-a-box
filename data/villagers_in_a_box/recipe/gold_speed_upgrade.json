@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "minecraft:redstone",
+    "M": "minecraft:gold_ingot",
+    "C": "villagers_in_a_box:iron_speed_upgrade"
+  },
+  "pattern": [
+    "RMR",
+    "MCM",
+    "RMR"
+  ],
+  "result": {
+    "id": "villagers_in_a_box:gold_speed_upgrade"
+  }
+}

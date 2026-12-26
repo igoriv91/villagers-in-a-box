@@ -1,0 +1,23 @@
+{
+  "title": "Villagers in a Box",
+  "icon": "villagers_in_a_box:trading_post",
+  "items": [
+    "villagers_in_a_box:trading_post",
+    "villagers_in_a_box:nursery",
+    "villagers_in_a_box:daycare",
+    "villagers_in_a_box:market_stall",
+    "villagers_in_a_box:iron_farm",
+    "villagers_in_a_box:healer",
+    "villagers_in_a_box:crop_farm",
+    "villagers_in_a_box:ranch",
+    "villagers_in_a_box:bakery",
+    "villagers_in_a_box:fishery",
+    "villagers_in_a_box:silence_upgrade",
+    "villagers_in_a_box:iron_speed_upgrade",
+    "villagers_in_a_box:gold_speed_upgrade",
+    "villagers_in_a_box:diamond_speed_upgrade",
+    "villagers_in_a_box:netherite_speed_upgrade",
+    "villagers_in_a_box:efficiency_upgrade",
+    "villagers_in_a_box:find_upgrade"
+  ]
+}

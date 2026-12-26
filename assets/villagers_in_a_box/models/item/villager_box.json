@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "villagers_in_a_box:item/villager_box" } }

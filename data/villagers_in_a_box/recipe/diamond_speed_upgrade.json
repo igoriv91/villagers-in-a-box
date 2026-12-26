@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "minecraft:redstone",
+    "M": "minecraft:diamond",
+    "C": "villagers_in_a_box:gold_speed_upgrade"
+  },
+  "pattern": [
+    "RMR",
+    "MCM",
+    "RMR"
+  ],
+  "result": {
+    "id": "villagers_in_a_box:diamond_speed_upgrade"
+  }
+}

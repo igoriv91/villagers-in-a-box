@@ -1,0 +1,21 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:directory",
+      "source": "entity/villager",
+      "prefix": "entity/villager/"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/zombie/zombie"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/sheep/sheep"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/sheep/sheep_wool"
+    }
+  ]
+}

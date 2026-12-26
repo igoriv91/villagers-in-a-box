@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/stonecutter",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        4.2,
+        -4,
+        10
+      ],
+      "scale": [
+        0.32,
+        0.32,
+        0.32
+      ]
+    }
+  }
+}

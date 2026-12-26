@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:oak_planks",
+    "L": "minecraft:stripped_oak_log",
+    "E": "minecraft:emerald",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "PPP",
+    "LEL",
+    "III"
+  ],
+  "result": {
+    "id": "villagers_in_a_box:trading_post"
+  }
+}

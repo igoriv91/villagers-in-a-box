@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "villagers_in_a_box:diamond_speed_upgrade",
+  "addition": "minecraft:netherite_ingot",
+  "result": {
+    "id": "villagers_in_a_box:netherite_speed_upgrade"
+  }
+}

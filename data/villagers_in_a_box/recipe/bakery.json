@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bricks",
+    "H": "minecraft:hay_block",
+    "E": "minecraft:emerald",
+    "F": "minecraft:furnace"
+  },
+  "pattern": [
+    "BBB",
+    "HEH",
+    "BFB"
+  ],
+  "result": {
+    "id": "villagers_in_a_box:bakery"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_block",
+    "D": "minecraft:diamond",
+    "E": "minecraft:ender_eye"
+  },
+  "pattern": [
+    "IDI",
+    "DED",
+    "IDI"
+  ],
+  "result": {
+    "id": "villagers_in_a_box:find_upgrade"
+  }
+}
