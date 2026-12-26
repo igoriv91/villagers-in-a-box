@@ -1,11 +1,12 @@
 //! Villagers in a Box: carry villagers as items, and search their trades.
 use mod_api::{
-    AttackEntityEvent, BlockDropsEvent, BlockHit, ClientHost, ClientTickPostEvent,
-    EntityInteractEvent, EntityRef, EntitySizeEvent, Flow, Hand, Hooks, Host, HostSide,
+    AttackEntityEvent, BlockDropsEvent, BlockHit, CanPlayerSleepEvent, ClientHost,
+    ClientTickPostEvent, Despawn, EntityInteractEvent, EntityMountEvent, EntityRef,
+    EntitySizeEvent, EntityStruckByLightningEvent, Flow, Hand, Hooks, Host, HostSide,
     InteractionKeyMappingTriggeredEvent, InteractionResult, ItemPart, ItemStack, LevelHost,
     LevelRandomHost, LevelRef, LevelTickPostEvent, LivingChangeTargetEvent,
-    LivingIncomingDamageEvent, LivingVisibilityEvent, PlayerDestroyedBlockEvent, PlayerRef,
-    RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent,
+    LivingIncomingDamageEvent, LivingVisibilityEvent, MobDespawnEvent, PlayerDestroyedBlockEvent,
+    PlayerRef, RegisterCommandsEvent, Registrar, RegistrationContext, RunModCommandEvent,
     ScreenCharTypedPreEvent, ScreenExclusionAreasEvent, ScreenKeyPressedPreEvent,
     ScreenMouseButtonPressedPreEvent, ScreenMouseButtonReleasedPreEvent,
     ScreenMouseScrolledPreEvent, ScreenRenderPostEvent, ServerHost, SoundSource, Text,
@@ -298,6 +299,48 @@ impl Hooks for VillagersInABox {
             .and_then(|state| level.state_block(state))
             .is_some_and(|block| Home::ALL.iter().any(|home| home.block() == block));
         if home { Flow::Cancel } else { Flow::Continue }
+    }
+
+    /// No cart or boat that comes by takes along who lives in one of the mod's blocks.
+    fn entity_mount(&self, host: &mut dyn ServerHost, event: &mut EntityMountEvent<'_>) -> Flow {
+        let at_home = event.mounting
+            && Guest::of_kind(event.kind).is_some()
+            && host
+                .entity(event.entity)
+                .is_some_and(|entity| housing::is_sheltered(host, entity));
+        cancel_if(at_home)
+    }
+
+    /// Lightning would make a witch of a villager.
+    fn entity_struck_by_lightning(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityStruckByLightningEvent,
+    ) -> Flow {
+        let at_home =
+            Guest::of(host, event.entity).is_some() && housing::is_sheltered(host, event.entity);
+        cancel_if(at_home)
+    }
+
+    /// The zombies in the mod's blocks stay when the game turns peaceful. Asked for every mob in
+    /// every tick, it also tells which blocks somebody lives in.
+    fn mob_despawn(&self, host: &dyn Host, event: &mut MobDespawnEvent<'_>) {
+        let Some(guest) = Guest::of_kind(event.kind) else {
+            return;
+        };
+        housing::remember(host, event.pos);
+        if matches!(guest, Guest::Zombie | Guest::Patient) && housing::is_home(host, event.pos) {
+            *event.result = Despawn::Deny;
+        }
+    }
+
+    /// The zombies in the mod's blocks keep nobody from sleeping.
+    fn can_player_sleep(&self, host: &mut dyn ServerHost, event: &mut CanPlayerSleepEvent<'_>) {
+        if event.problem.as_deref() == Some("not_safe")
+            && housing::only_housed_near(host, event.pos)
+        {
+            *event.problem = None;
+        }
     }
 
     /// Monsters leave the villagers in the mod's blocks alone, wolves the sheep, and iron golems the zombie.

@@ -2,9 +2,11 @@
 //!
 //! The villager inside (or the zombie of an iron farm) is a real one, shrunk and without AI, so a click on it does what the game
 //! does for any villager. The world saves it like any other mob; the block itself stores nothing.
+use std::sync::{Mutex, PoisonError};
+
 use mod_api::{
-    BlockPart, EntityRef, Host, LevelRef, OnDestroyedByPlayerEvent, PistonPushReactionEvent,
-    PlayerRef, PushReaction, ServerHost, Text,
+    BlockPart, CanEntityDestroyEvent, EntityRef, Host, LevelRef, OnDestroyedByPlayerEvent,
+    PistonPushReactionEvent, PlayerRef, PushReaction, ServerHost, Text,
 };
 
 use crate::guest::Guest;
@@ -207,6 +209,17 @@ pub struct Housing;
 
 #[mod_api::horizon_part]
 impl BlockPart for Housing {
+    /// The wither and the dragon leave a block alone while somebody lives in it. An empty one is no
+    /// shield against them.
+    fn can_entity_destroy(
+        &self,
+        host: &dyn Host,
+        event: &mut CanEntityDestroyEvent,
+    ) -> Option<bool> {
+        let pos = [event.pos.x, event.pos.y, event.pos.z];
+        is_lived_in(host, pos).then_some(false)
+    }
+
     /// Breaking the block drops its villagers in boxes. It stays while someone is trading.
     fn on_destroyed_by_player(
         &self,
@@ -295,10 +308,97 @@ pub fn shrunk(size: [f32; 3]) -> [f32; 3] {
 /// Whether `entity` stands in one of the mod's blocks. While mobs tick, the game may know no more
 /// of another mob than where it is, so this doesn't ask for the tag.
 pub fn is_sheltered(host: &dyn Host, entity: EntityRef) -> bool {
-    let (Some(level), Some(at)) = (host.level(host.dimension()), entity.position(host)) else {
+    entity.position(host).is_some_and(|at| is_home(host, at))
+}
+
+/// Whether `at` is in one of the mod's blocks for mobs.
+pub fn is_home(host: &dyn Host, at: [f64; 3]) -> bool {
+    host.level(host.dimension())
+        .is_some_and(|level| Home::at(host, level, at.map(|at| at.floor() as i32)).is_some())
+}
+
+/// How far from a bed the game looks for monsters.
+const NEAR_BED: [f64; 3] = [8.0, 5.0, 8.0];
+/// The game's `Enemy`s that are no `Monster`s: they keep nobody awake.
+const HARMLESS_TO_SLEEP: [&str; 7] = [
+    "minecraft:slime",
+    "minecraft:magma_cube",
+    "minecraft:ghast",
+    "minecraft:phantom",
+    "minecraft:shulker",
+    "minecraft:hoglin",
+    "minecraft:ender_dragon",
+];
+
+/// Whether the monsters near the bed at `pos` all live in the mod's blocks.
+pub fn only_housed_near(host: &dyn Host, pos: [i32; 3]) -> bool {
+    let [x, y, z] = pos.map(f64::from);
+    let bed = [x + 0.5, y, z + 0.5];
+    let corner = |side: f64| std::array::from_fn(|axis| bed[axis] + side * NEAR_BED[axis]);
+    let Some(near) = host
+        .level(host.dimension())
+        .and_then(|level| level.entities_in(host, corner(-1.0), corner(1.0)))
+    else {
         return false;
     };
-    Home::at(host, level, at.map(|at| at.floor() as i32)).is_some()
+    let mut housed = false;
+    for entity in near {
+        // One the game can't tell the kind of may be a monster.
+        let Some(kind) = entity.kind(host).map(|kind| kind.id(host)) else {
+            return false;
+        };
+        if !host.entity_type_is_enemy(&kind) || HARMLESS_TO_SLEEP.contains(&kind.as_str()) {
+            continue;
+        }
+        if Guest::of_kind(&kind).is_none() || !is_sheltered(host, entity) {
+            return false;
+        }
+        housed = true;
+    }
+    housed
+}
+
+/// The blocks somebody lives in, and the time of the last look at them. While a mob ticks the game
+/// tells of no other, so `can_entity_destroy` can't look for itself.
+static LIVED_IN: Mutex<Vec<(LevelRef, [i32; 3], i64)>> = Mutex::new(Vec::new());
+/// Ticks between two looks, and how long what one saw holds.
+const LOOK: i64 = 10;
+const HOLDS: i64 = 2 * LOOK;
+
+/// Whether what was seen at `seen` still holds. A world with another clock may have been opened since.
+fn holds(seen: i64, now: i64) -> bool {
+    (0..=HOLDS).contains(&(now - seen))
+}
+
+/// Remembers, now and then, that a mob at `at` lives in one of the mod's blocks.
+pub fn remember(host: &dyn Host, at: [f64; 3]) {
+    let Some(level) = host.level(host.dimension()) else {
+        return;
+    };
+    let Some(now) = level.game_time(host).filter(|now| now % LOOK == 0) else {
+        return;
+    };
+    if !is_home(host, at) {
+        return;
+    }
+    let pos = at.map(|at| at.floor() as i32);
+    let mut lived_in = LIVED_IN.lock().unwrap_or_else(PoisonError::into_inner);
+    lived_in.retain(|&(there, block, seen)| holds(seen, now) && (there, block) != (level, pos));
+    lived_in.push((level, pos, now));
+}
+
+/// Whether somebody lives in the block at `pos`.
+fn is_lived_in(host: &dyn Host, pos: [i32; 3]) -> bool {
+    let Some(level) = host.level(host.dimension()) else {
+        return false;
+    };
+    let Some(now) = level.game_time(host) else {
+        return false;
+    };
+    let lived_in = LIVED_IN.lock().unwrap_or_else(PoisonError::into_inner);
+    lived_in
+        .iter()
+        .any(|&(there, block, seen)| (there, block) == (level, pos) && holds(seen, now))
 }
 
 /// The villagers in the home at `pos`.
@@ -585,6 +685,13 @@ fn remove(villager: &mut Compound, key: &str, unwanted: impl Fn(&Tag) -> bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_a_look_saw_holds_until_after_the_next() {
+        assert!(holds(100, 100) && holds(100, 100 + LOOK + 1));
+        assert!(!holds(100, 100 + HOLDS + 1));
+        assert!(!holds(100, 99));
+    }
 
     #[test]
     fn leaving_a_block_undoes_entering_it() {

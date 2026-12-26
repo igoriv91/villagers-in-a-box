@@ -7,8 +7,9 @@
 //! The post also takes a find upgrade, which lets who trades there search for a trade.
 use mod_api::{
     BlockEntityPart, BlockEntityRef, BlockEntityShapes, BlockEntitySubmitEvent,
-    BlockEntityUpdateTagEvent, BlockKey, BlockPart, ClientHost, EntityRef, HostTransaction,
-    ItemStack, LevelRef, ModContainer, PlayerRef, Registrar, ServerHost, SetPlacedByEvent, Text,
+    BlockEntityUpdateTagEvent, BlockKey, BlockPart, ClientHost, EntityRef, Host, HostBlockStates,
+    HostTransaction, ItemKey, ItemStack, LevelRef, ModContainer, PlayerRef, Registrar, ServerHost,
+    SetPlacedByEvent, Text,
 };
 
 use crate::healer::HAPPY;
@@ -33,6 +34,8 @@ const WORKSTATIONS: [(&str, &str); 13] = [
     ("minecraft:smithing_table", "minecraft:toolsmith"),
     ("minecraft:grindstone", "minecraft:weaponsmith"),
 ];
+/// The game's list of professions, other mods' included.
+const PROFESSIONS: &str = "minecraft:villager_profession";
 const NONE: &str = "minecraft:none";
 
 /// The slot of the workstation, and the one of the find upgrade.
@@ -104,16 +107,18 @@ impl BlockEntityPart for Workplace {
         Some(sent.collect())
     }
 
-    fn block_entity_submit(&self, _: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
+    fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
         let Some(Tag::String(shown)) = field(&event.entity.nbt, SHOWN) else {
             return;
         };
         let shown = shown.to_string_lossy();
-        let Some(nth) = WORKSTATIONS.iter().position(|&(id, _)| id == shown) else {
+        let nth = WORKSTATIONS.iter().position(|&(id, _)| id == shown);
+        let Some(model) = nth.map_or_else(|| host.block_key(&shown), |nth| Some(self.models[nth]))
+        else {
             return;
         };
         let yaw = int(&event.entity.nbt, FACING, 180) as f32;
-        draw_counter(event, yaw, self.models[nth], stands(&shown));
+        draw_counter(event, yaw, model, stands(&shown));
     }
 }
 
@@ -156,8 +161,8 @@ impl BlockPart for FacesPlacer {
 }
 
 /// Whether a click with `item` puts it in a trading post.
-pub fn takes(item: &str) -> bool {
-    item == FIND || profession_of(item).is_some()
+pub fn takes(host: &dyn Host, item: ItemKey) -> bool {
+    item.id(host) == FIND || profession_of(host, item).is_some()
 }
 
 /// Whether `villager` stands in a trading post with a find upgrade.
@@ -228,14 +233,56 @@ fn counter(yaw: f32) -> [f64; 6] {
     [x - half, floor, z - half, x + half, floor + SIZE, z + half]
 }
 
-/// The profession a workstation gives. None for any other item.
-pub fn profession_of(item: &str) -> Option<&'static str> {
+/// The profession a workstation gives, one of another mod's too. None for any other item.
+fn profession_of(host: &dyn Host, item: ItemKey) -> Option<String> {
+    let id = item.id(host);
+    if let Some(profession) = games_profession_of(&id) {
+        return Some(profession.to_owned());
+    }
+    profession_at(host, host.item_block(item)?)
+}
+
+fn games_profession_of(item: &str) -> Option<&'static str> {
     WORKSTATIONS
         .iter()
         .find_map(|&(workstation, profession)| (workstation == item).then_some(profession))
 }
 
-fn workstation_of(profession: &str) -> Option<&'static str> {
+/// The profession villagers find at `block`. As for the game's own, the place has its name.
+fn profession_at(host: &dyn Host, block: BlockKey) -> Option<String> {
+    let state = host.block_state_default(block)?;
+    let place = host.block_states().poi_type(state)?.to_string();
+    let is_known = || {
+        host.registry_entries(PROFESSIONS)
+            .is_none_or(|all| all.iter().any(|known| known.to_string() == place))
+    };
+    // Beds, bells and beehives are places too.
+    let is_job = if place.starts_with("minecraft:") {
+        games_workstation_of(&place).is_some()
+    } else {
+        is_known()
+    };
+    is_job.then_some(place)
+}
+
+/// The workstation of a profession. None for one of another mod's without a block of its own.
+fn workstation_of(host: &dyn Host, profession: &str) -> Option<String> {
+    if let Some(workstation) = games_workstation_of(profession) {
+        return Some(workstation.to_owned());
+    }
+    if profession.starts_with("minecraft:") {
+        return None;
+    }
+    host.block_keys()
+        .into_iter()
+        .find(|&block| {
+            host.block_item(block).is_some()
+                && profession_at(host, block).as_deref() == Some(profession)
+        })
+        .map(|block| block.id(host))
+}
+
+fn games_workstation_of(profession: &str) -> Option<&'static str> {
     WORKSTATIONS
         .iter()
         .find_map(|&(workstation, of)| (of == profession).then_some(workstation))
@@ -265,9 +312,9 @@ pub fn admits(
     villager: &Compound,
 ) -> Result<(), &'static str> {
     let (_, there) = workstation(host, level, pos)?;
-    let given = there.and_then(|there| profession_of(&there.item().id(host)));
+    let given = there.and_then(|there| profession_of(host, there.item()));
     match given {
-        Some(profession) if !suits(villager, profession) => Err("other_workstation"),
+        Some(profession) if !suits(villager, &profession) => Err("other_workstation"),
         _ => Ok(()),
     }
 }
@@ -280,8 +327,8 @@ pub fn start(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], villager
     let id = there.item().id(host);
     // It turns to the villager, who faces the player.
     set_up(host, level, pos, post, &id, None);
-    if let Some(profession) = profession_of(&id) {
-        employ(host, level, villager, profession);
+    if let Some(profession) = profession_of(host, there.item()) {
+        employ(host, level, villager, &profession);
     }
 }
 
@@ -296,8 +343,10 @@ fn employ(host: &mut dyn ServerHost, level: LevelRef, villager: EntityRef, profe
         return;
     }
     villager.broadcast_event(host, HAPPY);
-    if let Some(at) = villager.position(host) {
-        let name = profession.trim_start_matches("minecraft:");
+    // The sound another mod's has is not told.
+    if let Some(name) = profession.strip_prefix("minecraft:")
+        && let Some(at) = villager.position(host)
+    {
         let sound = format!("minecraft:entity.villager.work_{name}");
         crate::play(host, level, &sound, at);
     }
@@ -313,7 +362,7 @@ pub fn install(
     pos: [i32; 3],
 ) -> Option<Result<(), &'static str>> {
     let id = held.item().id(host);
-    let profession = profession_of(&id)?;
+    let profession = profession_of(host, held.item())?;
     if Home::at(host, level, pos) != Some(Home::TradingPost) || !crate::may_act(host, player) {
         return None;
     }
@@ -332,7 +381,7 @@ pub fn install(
         }
         if !villager
             .nbt(host)
-            .is_some_and(|nbt| suits(&nbt, profession))
+            .is_some_and(|nbt| suits(&nbt, &profession))
         {
             return Some(Err("locked_profession"));
         }
@@ -343,7 +392,7 @@ pub fn install(
         let middle = pos.map(|at| f64::from(at) + 0.5);
         crate::play(host, level, "minecraft:block.wood.place", middle);
         if let Some(villager) = villager {
-            employ(host, level, villager, profession);
+            employ(host, level, villager, &profession);
         }
     }
     Some(done)
@@ -463,8 +512,8 @@ pub fn idle(
     if !rules::is_employed(&nbt) {
         return Some(crate::message("needs_any_workstation"));
     }
-    // A profession of another mod's has no workstation here to ask for.
-    let needed = workstation_of(&rules::profession(&nbt)?)?;
+    // A profession of another mod's may have none to ask for.
+    let needed = workstation_of(host, &rules::profession(&nbt)?)?;
     let name = format!("block.{}", needed.replace(':', "."));
     Some(Text::translate(
         "item.villagers_in_a_box.needs_workstation",
@@ -490,17 +539,13 @@ mod tests {
     #[test]
     fn every_workstation_has_its_own_profession() {
         for (workstation, profession) in WORKSTATIONS {
-            assert_eq!(profession_of(workstation), Some(profession));
-            assert_eq!(workstation_of(profession), Some(workstation));
+            assert_eq!(games_profession_of(workstation), Some(profession));
+            assert_eq!(games_workstation_of(profession), Some(workstation));
         }
-        assert_eq!(profession_of("minecraft:bread"), None);
-        assert_eq!(workstation_of(NONE), None);
-    }
-
-    #[test]
-    fn a_post_takes_workstations_and_the_find_upgrade() {
-        assert!(takes("minecraft:loom") && takes(FIND));
-        assert!(!takes("minecraft:ender_eye"));
+        for other in ["minecraft:bread", "minecraft:ender_eye", FIND] {
+            assert_eq!(games_profession_of(other), None);
+        }
+        assert_eq!(games_workstation_of(NONE), None);
     }
 
     #[test]

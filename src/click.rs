@@ -24,7 +24,7 @@ pub fn opens(host: &dyn ClientHost, click: &BlockClick<'_>) -> bool {
         // A boxed villager moves in instead.
         // The workstation goes in with a click, and out with an empty hand and sneaking.
         Some(Home::TradingPost) => match click.stack {
-            Some(stack) => crate::workplace::takes(&stack.item().id(host)),
+            Some(stack) => crate::workplace::takes(host, stack.item()),
             None => host
                 .local_player()
                 .is_some_and(|player| player.is_secondary_use_active(host) == Some(true)),

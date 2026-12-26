@@ -30,6 +30,7 @@ A search makes at most 1000 rolls. If nothing matches, the villager keeps the la
   Another workstation takes the place of the first, and changes the profession. A villager that has traded keeps its
   profession, so it takes only that one's workstation. Sneak and right-click the workstation with empty hands to
   take the workstation out: a villager that never traded loses its profession, so putting it back rolls new trades.
+  Workstations that other mods add for their own professions work too.
   Sneak and right-click the villager to take it back, or break the post: both give you the villager in a box.
 - **Nursery:** right-click it with two boxed adult villagers, then right-click it again to open it. It holds food in
   five slots and babies, in boxes, in five more. The parents eat 6 bread, or 24 carrots, potatoes or beetroots, and
@@ -114,6 +115,8 @@ resource packs change them too.
 - A villager in a trading post, a nursery, a market stall, an iron farm, a healer, a crop farm, a ranch, a bakery or a fishery can't move or be
   hurt, and monsters ignore it.
 - Villagers outside don't run from a zombie in an iron farm or a healer, unless they see it from less than 2 blocks away.
+- Who lives in a block is safe there: carts and boats don't take them along, lightning doesn't change them, the zombie
+  stays in peaceful and keeps nobody from sleeping, and the wither and the dragon don't break a block with somebody in it.
 - A villager in a trading post needs its workstation there. When an offer is sold out, it restocks everything the next time you click it. That works twice in a row, at least 2 minutes
   apart; after the second it needs 10 minutes. Prices rise with demand as in vanilla.
 - If a nursery placed with version 0.3.0 does not open, break it and place it again. So too a trading post placed

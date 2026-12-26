@@ -1,6 +1,6 @@
 id = "villagers_in_a_box"
 name = "Villagers in a Box"
-version = "0.20.3"
+version = "0.20.4"
 description = "Carry villagers in your inventory with their trades, and put them to work in compact blocks: trading, breeding, farming, fishing, iron and more."
 authors = ["Igor"]
 license = "MIT"
@@ -11,5 +11,5 @@ side = "both"
 capabilities = ["registries"]
 
 [wasm]
-sha512 = "9c5ea805714889b3b147f5fccb7b16f741e652295a124be2f576c00a460f828721b727af9eb67613178f0fea897141c97d2d7ecf13ef39924af8f8e16b6a7384"
+sha512 = "a15038dd99c7a494c44a6b01ca3dda2e04860320bb8fc61a078f245ce637d474b75d46f2e60c4dfc734fffb29fbf1362c2829344475bed68b6a3363f6ac72ac2"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
